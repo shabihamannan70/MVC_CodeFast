@@ -1,0 +1,274 @@
+﻿@model IEnumerable<work_01_MD.Models.Bag>
+@{
+    ViewBag.Title = "Bags";
+}
+
+<div class="container" style="margin-top: 20px;">
+    <div class="d-flex justify-content-between align-items-center">
+        <h2>Bag Collection</h2>
+        <button class="btn btn-secondary" onclick="openCreateModal()">
+            <i class="glyphicon glyphicon-plus"></i> Add New Bag
+        </button>
+    </div>
+
+    <table class="table table-bordered table-hover align-middle" id="bagTable">
+        <thead class="table-info text-center">
+            <tr>
+                <th></th>
+                <th style="width:80px;">Image</th>
+                <th>Bag Name</th>
+                <th>Category</th>
+                <th>Brand</th>
+                <th>Manufacture Date</th>
+                <th>Status</th>
+                <th style="width:150px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        <button class="btn btn-sm show"><i class="fa fa-chevron-right"></i></button>
+                        <button class="btn btn-sm hide" style="display:none;"><i class="fa fa-chevron-up"></i></button>
+                    </td>
+                    <td class="text-center">
+                        <img src="~/Images/@item.Picture"
+                             class="img-thumbnail rounded-circle"
+                             style="width:60px; height:60px;" />
+                    </td>
+
+                    <td><strong>@item.Name</strong></td>
+
+                    <td>@item.Category.CategoryName</td>
+
+                    <td>@item.Brand.BrandName</td>
+
+                    <td>@item.ManufactureDate.ToString("MMM dd, yyyy")</td>
+
+                    <td>
+                        @if (item.OnSale)
+                        {
+                            <span class="badge bg-success">Available</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Not Available</span>
+                        }
+                    </td>
+
+                    <td class="text-center">
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="openEditModal(@item.BagId)">
+                            <i class="bi bi-pencil-square"></i> Edit
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="openDeleteModal(@item.BagId)">
+                            <i class="bi bi-trash"></i> Delete
+                        </button>
+                    </td>
+                </tr>
+                <tr style="display:none;">
+                    <td></td>
+                    <td colspan="6">
+                        <h4>Stocks</h4>
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Color</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var t in item.Stocks)
+                                {
+                                    <tr>
+                                        <td>@t.Color</td>
+                                        <td>@t.Price.ToString("0.00")</td>
+                                        <td>@t.Quantity</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div id="myModal" class="modal fade" role="dialog">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" id="modalContent">
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script>
+        function openCreateModal() {
+            $.get("/Bags/Create", function (data) {
+                $("#modalContent").html(data);
+                $("#myModal").modal("show");
+            });
+        }
+
+        function closeModal() {
+            $("#myModal").modal("hide");
+        }
+
+        // 2. Handle Form Submission (AJAX)
+        $(document).on("submit", "#createForm", function (e) {
+            e.preventDefault();
+
+            var formData = new FormData(this);
+
+            $.ajax({
+                url: "/Bags/Create",
+                type: "POST",
+                data: formData,
+                processData: false, // Important for Files
+                contentType: false, // Important for Files
+                success: function (response) {
+                    if (response.success) {
+                        $("#myModal").modal("hide");
+                        // --- FIX: Corrected the logic here ---
+                        alert("Success: " + response.message);
+                        location.reload(); // Reloads the page to show the new bag
+                    } else {
+                        alert("Error: " + response.message);
+                    }
+                },
+                error: function () {
+                    alert("System Error: Could not connect to the server.");
+                }
+            });
+        });
+
+        // 3. Dynamic Row Logic
+        function addRow() {
+            var table = document.getElementById("stockTable").getElementsByTagName('tbody')[0];
+            var index = table.rows.length;
+            var newRow = table.insertRow(table.rows.length);
+
+            // Simple HTML construction
+            var sizeOptions = '<select class="form-control form-control-sm" name="Stocks[' + index + '].Color"><option value="0">White</option><option value="1">Black</option><option value="2">Claret</option><option value="3">Apricot</option><option value="4">Brown</option></select>';
+
+            newRow.innerHTML = `
+                    <td>${sizeOptions}</td>
+                    <td><input class="form-control form-control-sm" name="Stocks[${index}].Price" type="number" value="0.00" /></td>
+                    <td><input class="form-control form-control-sm" name="Stocks[${index}].Quantity" type="number" value="0" /></td>
+                    <td><button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">X</button></td>
+                `;
+        }
+
+        function removeRow(btn) {
+            $(btn).closest("tr").remove();
+            // --- FIX: Call re-indexing so the controller can read the list correctly ---
+            reAssignIndex();
+        }
+
+        // --- NEW HELPER: Re-orders the list indices (Stocks[0], Stocks[1]...) ---
+        function reAssignIndex() {
+            $("#stockTable tbody tr").each(function (index, element) {
+                $(element).find("select, input").each(function () {
+                    var name = $(this).attr("name");
+                    if (name) {
+                        // Replaces [any number] with [current index]
+                        var newName = name.replace(/\[\d+\]/, "[" + index + "]");
+                        $(this).attr("name", newName);
+                    }
+                });
+            });
+        }
+
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    $('#imgPreview').attr('src', e.target.result);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        //
+        $(document).on("click", "button.show", function () {
+            var showBtn = $(this);
+            var hideBtn = showBtn.next();
+            var trSh = showBtn.closest("tr");
+            var trSt = trSh.next();
+            showBtn.hide();
+            hideBtn.show();
+            trSt.show();
+        });
+        $(document).on("click", "button.hide", function () {
+            var hideBtn = $(this);
+            var showBtn = hideBtn.prev();
+            var trSh = showBtn.closest("tr");
+            var trSt = trSh.next();
+            showBtn.show();
+            hideBtn.hide();
+            trSt.hide();
+        });
+
+        function openEditModal(id) {
+            $.get("/Bags/Edit/" + id, function (data) {
+                $("#modalContent").html(data);
+                $("#myModal").modal("show");
+            });
+        }
+        $(document).on("submit", "#editForm", function (e) {
+            e.preventDefault();
+
+            var formData = new FormData(this);
+
+            $.ajax({
+                url: "/Bags/Edit",
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.success) {
+                        $("#myModal").modal("hide");
+                        alert("Success: " + response.message);
+                        location.reload();
+                    } else {
+                        alert("Error: " + response.message);
+                    }
+                },
+                error: function () {
+                    alert("System Error: Could not connect to the server.");
+                }
+            });
+        });
+
+        // 1. Open the Delete Modal
+        function openDeleteModal(id) {
+            $.get("/Bags/Delete/" + id, function (data) {
+                $("#modalContent").html(data);
+                $("#myModal").modal("show");
+            });
+        }
+
+        $(document).on("submit", "#deleteForm", function (e) {
+            e.preventDefault();
+
+            $.ajax({
+                url: "/Bags/Delete/" + $("#BagId").val(),
+                type: "POST",
+                data: $(this).serialize(),
+                success: function (response) {
+                    if (response.success) {
+                        $("#myModal").modal("hide");
+                        location.reload();
+                    } else {
+                        alert("Error: " + response.message);
+                    }
+                }
+
+            });
+        });
+
+    </script>
+}

@@ -1,0 +1,128 @@
+﻿
+@model work_01_MD.Models.ViewModels.BagEditModel
+
+<div class="modal-header">
+    <h4 class="modal-title">Edit Bag</h4>
+    <button type="button" class="btn btn-danger" style="color:white" onclick="closeModal()"><b>X</b></button>
+</div>
+
+@using (Html.BeginForm("Edit", "Bags", FormMethod.Post, new { enctype = "multipart/form-data", id = "editForm" }))
+{
+    <div class="modal-body">
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.BagId)
+        @Html.HiddenFor(m => m.ExistingPicture)
+
+        <div class="row">
+            <div class="col-md-7">
+                <div class="row mb-2">
+                    <div class="col-3">
+                        @Html.LabelFor(m => m.Name)
+                    </div>
+                    <div class="col-8">
+                        @Html.EditorFor(m => m.Name, new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+                    <div class="col-1">
+                        @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+                    </div>
+
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-3">
+                        @Html.LabelFor(m => m.CategoryId, "Category")
+                    </div>
+                    <div class="col-9">
+                        @Html.DropDownList("CategoryId", null, "----- Select Category -----", new { @class = "form-control" })
+                    </div>
+                    <div class="col-1">
+                        @Html.ValidationMessageFor(m => m.CategoryId, "", new { @class = "text-danger" })
+                    </div>
+
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-3">
+                        @Html.LabelFor(m => m.BrandId, "Brand")
+                    </div>
+                    <div class="col-9">
+                        @Html.DropDownList("BrandId", null, "----- Select Brand -----", new { @class = "form-control" })
+                    </div>
+                    <div class="col-1">
+                        @Html.ValidationMessageFor(m => m.BrandId, "", new { @class = "text-danger" })
+                    </div>
+
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-3">
+                        @Html.LabelFor(m => m.ManufactureDate)
+                    </div>
+                    <div class="col-9">
+                        @Html.EditorFor(m => m.ManufactureDate, "{0:yyyy-MM-dd}", new { htmlAttributes = new { @class = "form-control", type = "date" } })
+                    </div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-3">
+                        @Html.LabelFor(m => m.Picture)
+                    </div>
+                    <div class="col-9">
+                        <input type="file" name="Picture" class="form-control" onchange="previewImage(this)" />
+                    </div>
+                </div>
+
+                <div class="row mb-2">
+                        <div class="col-3"></div>
+                        <div class="checkbox">
+                            <label>
+                                @Html.EditorFor(m => m.OnSale) <b>Available for Sale?</b>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+            <div class="col-md-5">
+
+                    <div class="text-center">
+                        <img id="imgPreview" src="~/Images/@Model.ExistingPicture" style="width: 200px; height: 220px; border: 1px solid #ddd; padding: 5px;" />
+                    </div>
+
+            </div>
+        </div>
+
+        <hr />
+        <div class="d-flex justify-content-between">
+            <div><h5>Stock Inventory</h5></div>
+            <div> <button type="button" class="btn btn-success btn-sm" onclick="addRow()"><i class="glyphicon glyphicon-plus"></i> Add Color </button></div>
+        </div>
+        
+        <table class="table table-sm table-bordered" id="stockTable">
+            <thead class="bg-light">
+                <tr>
+                    <th>Color</th>
+                    <th>Price</th>
+                    <th>Qty</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < Model.Stocks.Count; i++)
+                {
+                    <tr>
+                        <td>@Html.EnumDropDownListFor(x => x.Stocks[i].Color, new { @class = "form-control form-control-sm" })</td>
+                        <td>@Html.EditorFor(x => x.Stocks[i].Price, new { htmlAttributes = new { @class = "form-control form-control-sm" } })</td>
+                        <td>@Html.EditorFor(x => x.Stocks[i].Quantity, new { htmlAttributes = new { @class = "form-control form-control-sm" } })</td>
+                        <td><button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">X</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+       
+    </div>
+
+    <div class="modal-footer d-flex justify-content-end">
+        <button type="button" class="btn btn-warning" onclick="closeModal()">Close</button>
+        <button type="submit" class="btn btn-primary">Update Bag</button>            
+    </div>
+}

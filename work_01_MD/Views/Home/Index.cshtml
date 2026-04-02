@@ -1,0 +1,120 @@
+﻿@model IEnumerable<work_01_MD.Models.Bag>
+
+@{
+    ViewBag.Title = "Home";
+}
+
+<div class="container mt-4">
+
+    <!-- Hero Section -->
+    <div class="p-5 mb-4 bg-light rounded-3 shadow-sm text-center">
+        <h1 class="display-5 fw-bold">Welcome to Classy Clutches</h1>
+        <p class="lead">Manage Bags, Brands, Categories & Stocks easily.</p>
+
+        
+    </div>
+
+
+    <!-- Dashboard Cards -->
+    <div class="row g-4">
+
+        <!-- Bags -->
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm border-0">
+                <div class="card-body">
+                    <h5>Total Bags</h5>
+                    <h2 class="text-primary">@ViewBag.BagCount</h2>
+                    <a href="@Url.Action("Index","Bags")" class="btn btn-outline-primary btn-sm">
+                        Manage
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Brands -->
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm border-0">
+                <div class="card-body">
+                    <h5>Total Brands</h5>
+                    <h2 class="text-success">@ViewBag.BrandCount</h2>
+                    <a href="@Url.Action("Index","Brands")" class="btn btn-outline-success btn-sm">
+                        Manage
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categories -->
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm border-0">
+                <div class="card-body">
+                    <h5>Total Categories</h5>
+                    <h2 class="text-danger">@ViewBag.CategoryCount</h2>
+                    <a href="@Url.Action("Index","Categories")" class="btn btn-outline-danger btn-sm">
+                        Manage
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Quick Actions -->
+    <hr class="my-5" />
+
+    <h3 class="mb-4 text-center">Latest Bags</h3>
+
+    <div class="row">
+
+        @foreach (var bag in Model)
+        {
+            <div class="col-md-3 mb-4">
+                <div class="card shadow-sm h-100">
+                    
+
+                    <!-- Image -->
+                    <img src="~/Images/@(string.IsNullOrEmpty(bag.Picture) ? "default.png" : bag.Picture)"
+                         class="card-img-top"
+                         style="height:200px;object-fit:cover;" />
+
+                    <div class="card-body text-center">
+
+                        <!-- Name -->
+                        <h6 class="fw-bold">@bag.Name</h6>
+
+                        <!-- Brand + Category -->
+                        <small class="text-muted">
+                            @bag.Brand.BrandName | @bag.Category.CategoryName
+                        </small>
+
+                        <br /><br />
+
+                        <!-- Status -->
+                        @if (bag.OnSale)
+                        {
+                            <span class="badge bg-success ">Available</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Not Available</span>
+                        }
+
+                        <br />
+                        <a href="@Url.Action("Login","Account")" class="btn btn-primary btn-sm mt-2">
+                            Add
+                        </a>
+
+                    </div>
+
+
+                    <!-- Button -->
+
+
+                </div>
+            </div>
+        }
+
+    </div>
+
+</div>
