@@ -116,7 +116,6 @@
             $("#myModal").modal("hide");
         }
 
-        // 2. Handle Form Submission (AJAX)
         $(document).on("submit", "#createForm", function (e) {
             e.preventDefault();
 
@@ -126,14 +125,13 @@
                 url: "/Bags/Create",
                 type: "POST",
                 data: formData,
-                processData: false, // Important for Files
-                contentType: false, // Important for Files
+                processData: false, 
+                contentType: false, 
                 success: function (response) {
                     if (response.success) {
                         $("#myModal").modal("hide");
-                        // --- FIX: Corrected the logic here ---
                         alert("Success: " + response.message);
-                        location.reload(); // Reloads the page to show the new bag
+                        location.reload();
                     } else {
                         alert("Error: " + response.message);
                     }
@@ -144,13 +142,11 @@
             });
         });
 
-        // 3. Dynamic Row Logic
         function addRow() {
             var table = document.getElementById("stockTable").getElementsByTagName('tbody')[0];
             var index = table.rows.length;
             var newRow = table.insertRow(table.rows.length);
 
-            // Simple HTML construction
             var sizeOptions = '<select class="form-control form-control-sm" name="Stocks[' + index + '].Color"><option value="0">White</option><option value="1">Black</option><option value="2">Claret</option><option value="3">Apricot</option><option value="4">Brown</option></select>';
 
             newRow.innerHTML = `
@@ -163,17 +159,14 @@
 
         function removeRow(btn) {
             $(btn).closest("tr").remove();
-            // --- FIX: Call re-indexing so the controller can read the list correctly ---
             reAssignIndex();
         }
 
-        // --- NEW HELPER: Re-orders the list indices (Stocks[0], Stocks[1]...) ---
         function reAssignIndex() {
             $("#stockTable tbody tr").each(function (index, element) {
                 $(element).find("select, input").each(function () {
                     var name = $(this).attr("name");
                     if (name) {
-                        // Replaces [any number] with [current index]
                         var newName = name.replace(/\[\d+\]/, "[" + index + "]");
                         $(this).attr("name", newName);
                     }
@@ -243,7 +236,6 @@
             });
         });
 
-        // 1. Open the Delete Modal
         function openDeleteModal(id) {
             $.get("/Bags/Delete/" + id, function (data) {
                 $("#modalContent").html(data);

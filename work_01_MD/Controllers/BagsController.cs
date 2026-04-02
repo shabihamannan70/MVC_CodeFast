@@ -18,7 +18,6 @@ namespace work_01_MD.Controllers
     {
         private readonly ApplicationDbContext db = new ApplicationDbContext();
 
-        // GET: Bags
 
         public async Task<ActionResult> Index()
         {
@@ -26,8 +25,6 @@ namespace work_01_MD.Controllers
             return View(await Bags.ToListAsync());
         }
 
-        // GET: Bags/Create (Used for the Modal)
-        //[Authorize(Roles = "Admin")] 
         public ActionResult Create()
         {
             ViewBag.CategoryId = new SelectList(db.Categories, "CategoryId", "CategoryName");
@@ -36,14 +33,11 @@ namespace work_01_MD.Controllers
             var model = new BagInputModel();
             model.Stocks.Add(new Stock());
 
-            // RETURN PARTIAL VIEW (Important for Modal)
             return PartialView("_CreateForm", model);
         }
 
-        // POST: Bags/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        //[Authorize(Roles = "Admin")]
         public async Task<ActionResult> Create(BagInputModel model)
         {
             if (ModelState.IsValid)
@@ -52,7 +46,6 @@ namespace work_01_MD.Controllers
                 {
                     try
                     {
-                        // 1. Handle Image
                         string fileName = "default.png";
                         if (model.Picture != null)
                         {
@@ -62,7 +55,6 @@ namespace work_01_MD.Controllers
                             model.Picture.SaveAs(path);
                         }
 
-                        // 2. Master Record (Bag)
                         var bag = new Bag
                         {
                             Name = model.Name,
@@ -75,7 +67,6 @@ namespace work_01_MD.Controllers
                         db.Bags.Add(bag);
                         await db.SaveChangesAsync();
 
-                        // 3. Detail Records (Stocks via Stored Procedure)
                         if (model.Stocks != null && model.Stocks.Any())
                         {
                             foreach (var stock in model.Stocks)
@@ -92,7 +83,6 @@ namespace work_01_MD.Controllers
 
                         transaction.Commit();
 
-                        // RETURN JSON SUCCESS
                         return Json(new { success = true, message = "Bag Saved Successfully!" });
                     }
                     catch (Exception ex)
@@ -103,7 +93,6 @@ namespace work_01_MD.Controllers
                 }
             }
 
-            // Validation Failed
             return Json(new { success = false, message = "Please check your inputs." });
         }
 
@@ -116,7 +105,6 @@ namespace work_01_MD.Controllers
             base.Dispose(disposing);
         }
 
-        //[Authorize(Roles = "Admin")]
         public async Task<ActionResult> Edit(int? id)
         {
             if (id == null) return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
@@ -142,7 +130,6 @@ namespace work_01_MD.Controllers
 
             return PartialView("_Edit", model);
         }
-        //[Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
        
@@ -154,14 +141,12 @@ namespace work_01_MD.Controllers
                 {
                     try
                     {
-                        // 1. Find existing Bag
                         var bag = await db.Bags.FindAsync(model.BagId);
                         if (bag == null)
                         {
                             return Json(new { success = false, message = "Bag not found." });
                         }
 
-                        // 2. Handle Image (replace if new file uploaded)
                         if (model.Picture != null)
                         {
                             string extension = Path.GetExtension(model.Picture.FileName);
@@ -172,7 +157,6 @@ namespace work_01_MD.Controllers
                             bag.Picture = fileName;
                         }
 
-                        // 3. Update Master Record
                         bag.Name = model.Name;
                         bag.ManufactureDate = model.ManufactureDate;
                         bag.OnSale = model.OnSale;
@@ -182,16 +166,13 @@ namespace work_01_MD.Controllers
                         db.Entry(bag).State = EntityState.Modified;
                         await db.SaveChangesAsync();
 
-                        // 4. Update Detail Records (Stocks via Stored Procedure)
                         if (model.Stocks != null && model.Stocks.Any())
                         {
-                            // First, clear old stocks (optional, depends on your design)
                             await db.Database.ExecuteSqlCommandAsync(
                                 @"DELETE FROM Stocks WHERE BagId = @bagId",
                                 new SqlParameter("@bagId", bag.BagId)
                             );
 
-                            // Then re-insert updated stocks
                             foreach (var stock in model.Stocks)
                             {
                                 await db.Database.ExecuteSqlCommandAsync(
@@ -206,7 +187,6 @@ namespace work_01_MD.Controllers
 
                         transaction.Commit();
 
-                        // RETURN JSON SUCCESS
                         return Json(new { success = true, message = "Bag Updated Successfully!" });
                     }
                     catch (Exception ex)
@@ -217,10 +197,8 @@ namespace work_01_MD.Controllers
                 }
             }
 
-            // Validation Failed
             return Json(new { success = false, message = "Please check your inputs." });
         }
-        //[Authorize(Roles = "Admin")]
         
         public async Task<ActionResult> Delete(int? id)
         {
@@ -229,7 +207,6 @@ namespace work_01_MD.Controllers
             if (bag == null) return HttpNotFound();
             return PartialView("_Delete", bag);
         }
-        //[Authorize(Roles = "Admin")]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]       
         public async Task<ActionResult> DeleteConfirmed(int id)

@@ -6,7 +6,7 @@
 
 <div class="container mt-4">
 
-    <!-- Hero Section -->
+    
     <div class="p-5 mb-4 bg-light rounded-3 shadow-sm text-center">
         <h1 class="display-5 fw-bold">Welcome to Classy Clutches</h1>
         <p class="lead">Manage Bags, Brands, Categories & Stocks easily.</p>
@@ -15,10 +15,8 @@
     </div>
 
 
-    <!-- Dashboard Cards -->
     <div class="row g-4">
 
-        <!-- Bags -->
         <div class="col-md-4">
             <div class="card text-center shadow-sm border-0">
                 <div class="card-body">
@@ -31,7 +29,6 @@
             </div>
         </div>
 
-        <!-- Brands -->
         <div class="col-md-4">
             <div class="card text-center shadow-sm border-0">
                 <div class="card-body">
@@ -44,7 +41,6 @@
             </div>
         </div>
 
-        <!-- Categories -->
         <div class="col-md-4">
             <div class="card text-center shadow-sm border-0">
                 <div class="card-body">
@@ -60,7 +56,6 @@
     </div>
 
 
-    <!-- Quick Actions -->
     <hr class="my-5" />
 
     <h3 class="mb-4 text-center">Latest Bags</h3>
@@ -73,24 +68,20 @@
                 <div class="card shadow-sm h-100">
                     
 
-                    <!-- Image -->
                     <img src="~/Images/@(string.IsNullOrEmpty(bag.Picture) ? "default.png" : bag.Picture)"
                          class="card-img-top"
                          style="height:200px;object-fit:cover;" />
 
                     <div class="card-body text-center">
 
-                        <!-- Name -->
                         <h6 class="fw-bold">@bag.Name</h6>
 
-                        <!-- Brand + Category -->
                         <small class="text-muted">
                             @bag.Brand.BrandName | @bag.Category.CategoryName
                         </small>
 
                         <br /><br />
 
-                        <!-- Status -->
                         @if (bag.OnSale)
                         {
                             <span class="badge bg-success ">Available</span>
@@ -108,7 +99,6 @@
                     </div>
 
 
-                    <!-- Button -->
 
 
                 </div>
