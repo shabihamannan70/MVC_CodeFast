@@ -10,7 +10,7 @@ using work_01_MD.Models;
 
 namespace work_01_MD.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Authorize]
     public class CategoriesController : Controller
     {
         private ApplicationDbContext db = new ApplicationDbContext();

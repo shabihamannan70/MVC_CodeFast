@@ -13,7 +13,7 @@ using work_01_MD.Models.ViewModels;
 
 namespace work_01_MD.Controllers
 {
-    [Authorize(Roles ="Admin")]
+    [Authorize]
     public class BagsController : Controller
     {
         private readonly ApplicationDbContext db = new ApplicationDbContext();
